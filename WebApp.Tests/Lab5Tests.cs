@@ -84,6 +84,31 @@ public class Lab5Tests : IClassFixture<WebApplicationFactory<Program>>
 
         Assert.Contains("Autorzy", html);
         Assert.Contains("Inne książki autora", html);
+        Assert.Contains("Zamówienia", html);
+    }
+
+    [Fact]
+    public async Task Gravity_AuthorsAndPublishers_PaginateSearchAndShowBookCounts()
+    {
+        var client = _factory.CreateClient();
+
+        var authors = WebUtility.HtmlDecode(await client.GetStringAsync("/Gravity/Authors?search=tolkien"));
+        Assert.Contains("Liczba książek", authors);
+        Assert.Contains("Tolkien", authors);
+
+        var publishers = WebUtility.HtmlDecode(await client.GetStringAsync("/Gravity/Publishers?search=harpercollins"));
+        Assert.Contains("Liczba książek", publishers);
+        Assert.Contains("HarperCollins", publishers, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public async Task Gravity_BookEdit_ShowsAssignedAuthorsWithUnlinkButton()
+    {
+        var client = _factory.CreateClient();
+        var html = WebUtility.HtmlDecode(await client.GetStringAsync("/Gravity/Books/Edit/1"));
+
+        Assert.Contains("Autorzy przypisani do książki", html);
+        Assert.Contains("Odepnij", html);
     }
 
     [Fact]

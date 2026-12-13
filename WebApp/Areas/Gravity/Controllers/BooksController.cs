@@ -67,6 +67,16 @@ public class BooksController : Controller
             .FirstOrDefaultAsync(m => m.BookId == id);
         if (book == null) return NotFound();
 
+        var orderStats = await _context.OrderLines
+            .AsNoTracking()
+            .Where(ol => ol.BookId == id)
+            .GroupBy(_ => 1)
+            .Select(g => new { Count = g.Count(), AvgPrice = g.Average(x => x.Price) })
+            .FirstOrDefaultAsync();
+
+        ViewBag.OrderCount = orderStats?.Count ?? 0;
+        ViewBag.AvgOrderPrice = orderStats?.AvgPrice;
+
         return View(book);
     }
 
@@ -97,11 +107,33 @@ public class BooksController : Controller
     {
         if (id == null) return NotFound();
 
-        var book = await _context.Books.FindAsync(id);
+        var book = await _context.Books
+            .Include(b => b.Authors)
+            .FirstOrDefaultAsync(b => b.BookId == id);
         if (book == null) return NotFound();
 
         PopulateSelectLists(book.LanguageId, book.PublisherId);
         return View(book);
+    }
+
+    // POST: Gravity/Books/RemoveAuthor
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> RemoveAuthor(int bookId, int authorId)
+    {
+        var book = await _context.Books
+            .Include(b => b.Authors)
+            .FirstOrDefaultAsync(b => b.BookId == bookId);
+        if (book == null) return NotFound();
+
+        var author = book.Authors.FirstOrDefault(a => a.AuthorId == authorId);
+        if (author != null)
+        {
+            book.Authors.Remove(author);
+            await _context.SaveChangesAsync();
+            TempData["Success"] = $"Odpięto autora „{author.AuthorName}”.";
+        }
+        return RedirectToAction(nameof(Edit), new { id = bookId });
     }
 
     // POST: Gravity/Books/Edit/5

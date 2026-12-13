@@ -1,31 +1,65 @@
-@model IEnumerable<Author>
-@{ ViewData["Title"] = "Gravity – Autorzy"; }
+@model PagedResult<WebApp.Areas.Gravity.Controllers.AuthorListItem>
+@{
+    ViewData["Title"] = "Gravity – Autorzy";
+    string? search = ViewBag.Search;
+}
 
 <h1>Autorzy (Gravity)</h1>
-<p>
-    <a asp-action="Create" class="btn btn-primary">+ Dodaj nowy</a>
-    <a asp-controller="Books" asp-action="Index" class="btn btn-outline-secondary">Książki</a>
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div class="d-flex gap-2">
+        <a asp-action="Create" class="btn btn-primary">+ Dodaj autora</a>
+        <a asp-controller="Books" asp-action="Index" class="btn btn-outline-secondary">Książki</a>
+    </div>
+
+    <form asp-action="Index" method="get" class="d-flex gap-2">
+        <input type="text" name="search" value="@search" class="form-control" placeholder="Szukaj autora..." />
+        <button type="submit" class="btn btn-outline-primary">Szukaj</button>
+        @if (!string.IsNullOrWhiteSpace(search))
+        {
+            <a asp-action="Index" class="btn btn-outline-secondary">Wyczyść</a>
+        }
+    </form>
+</div>
+
+<p class="text-muted small">
+    Łącznie autorów: <strong>@Model.TotalCount</strong>
+    @if (Model.TotalPages > 0)
+    {
+        <span>(strona @Model.Page z @Model.TotalPages)</span>
+    }
 </p>
-<table class="table table-sm">
+
+<table class="table table-hover table-sm align-middle">
     <thead>
         <tr>
             <th>Id</th>
-            <th>@Html.DisplayNameFor(m => m.AuthorName)</th>
-            <th></th>
+            <th>Autor</th>
+            <th class="text-end">Liczba książek</th>
+            <th class="text-end">Akcje</th>
         </tr>
     </thead>
     <tbody>
-    @foreach (var item in Model)
+    @if (Model.Items.Count == 0)
     {
-        <tr>
-            <td>@item.AuthorId</td>
-            <td>@item.AuthorName</td>
-            <td class="text-nowrap">
-                <a asp-action="Edit" asp-route-id="@item.AuthorId">Edytuj</a> |
-                <a asp-action="Details" asp-route-id="@item.AuthorId">Szczegóły</a> |
-                <a asp-action="Delete" asp-route-id="@item.AuthorId">Usuń</a>
-            </td>
-        </tr>
+        <tr><td colspan="4" class="text-center text-muted">Brak wyników.</td></tr>
+    }
+    else
+    {
+        @foreach (var item in Model.Items)
+        {
+            <tr>
+                <td>@item.AuthorId</td>
+                <td><a asp-action="Details" asp-route-id="@item.AuthorId">@item.AuthorName</a></td>
+                <td class="text-end">@item.BooksCount</td>
+                <td class="text-end text-nowrap">
+                    <a asp-action="Edit" asp-route-id="@item.AuthorId" class="btn btn-sm btn-outline-secondary">Edytuj</a>
+                    <a asp-action="Delete" asp-route-id="@item.AuthorId" class="btn btn-sm btn-outline-danger">Usuń</a>
+                </td>
+            </tr>
+        }
     }
     </tbody>
 </table>
+
+<partial name="_Pager" model="(Model.Page, Model.TotalPages, search)" />
