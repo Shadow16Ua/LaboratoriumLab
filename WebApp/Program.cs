@@ -19,7 +19,13 @@ builder.Services.AddScoped<IBookService, BookService>();
 
 // Rejestracja kontekstu bazy Gravity (Lab 5 – Database First, bez migracji)
 builder.Services.AddDbContext<GravityContext>(o =>
-    o.UseSqlite(builder.Configuration.GetConnectionString("Gravity")));
+{
+    o.UseSqlite(builder.Configuration.GetConnectionString("Gravity"));
+    if (builder.Configuration.GetValue<bool>("EfLazyLoading"))
+    {
+        o.UseLazyLoadingProxies();
+    }
+});
 
 // Rejestracja serwisów (Lab 3: singleton statystyk, filtr akcji, globalny filtr wyjątku)
 builder.Services.AddSingleton<RequestStats>();

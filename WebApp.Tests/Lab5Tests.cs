@@ -1,5 +1,8 @@
 using System.Net;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using WebApp.Gravity.Data;
 
 namespace WebApp.Tests;
 
@@ -59,5 +62,25 @@ public class Lab5Tests : IClassFixture<WebApplicationFactory<Program>>
 
         var search = await client.GetStringAsync("/Gravity/Books?search=tolkien");
         Assert.Contains("Tolkien", search);
+    }
+
+    [Fact]
+    public async Task Gravity_BookDetails_LoadsAuthorsAndOtherBooks()
+    {
+        int bookId;
+        using (var scope = _factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<GravityContext>();
+            bookId = await db.Books
+                .Where(b => b.Authors.Any(a => a.Books.Count > 1))
+                .Select(b => b.BookId)
+                .FirstAsync();
+        }
+
+        var client = _factory.CreateClient();
+        var html = WebUtility.HtmlDecode(await client.GetStringAsync($"/Gravity/Books/Details/{bookId}"));
+
+        Assert.Contains("Autorzy", html);
+        Assert.Contains("Inne książki autora", html);
     }
 }

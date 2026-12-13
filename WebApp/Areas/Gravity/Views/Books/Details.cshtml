@@ -15,6 +15,46 @@
     <dd class="col-sm-10">@Model.Language?.LanguageName</dd>
     <dt class="col-sm-2">@Html.DisplayNameFor(m => m.Publisher)</dt>
     <dd class="col-sm-10">@Model.Publisher?.PublisherName</dd>
+    <dt class="col-sm-2">@Html.DisplayNameFor(m => m.Authors)</dt>
+    <dd class="col-sm-10">
+        @if (Model.Authors.Count == 0)
+        {
+            <span class="text-muted">Brak przypisanych autorów</span>
+        }
+        else
+        {
+            <ul class="list-unstyled mb-0">
+                @foreach (var author in Model.Authors.OrderBy(a => a.AuthorName))
+                {
+                    var otherBooks = author.Books
+                        .Where(b => b.BookId != Model.BookId)
+                        .OrderBy(b => b.Title)
+                        .Take(5)
+                        .ToList();
+                    <li class="mb-2">
+                        <strong>
+                            <a asp-controller="Authors" asp-action="Details" asp-route-id="@author.AuthorId">@author.AuthorName</a>
+                        </strong>
+                        @if (otherBooks.Count > 0)
+                        {
+                            <div class="small text-muted">
+                                Inne książki autora:
+                                @for (int i = 0; i < otherBooks.Count; i++)
+                                {
+                                    if (i > 0) { <text>, </text> }
+                                    <a asp-action="Details" asp-route-id="@otherBooks[i].BookId">@otherBooks[i].Title</a>
+                                }
+                                @if (author.Books.Count - 1 > otherBooks.Count)
+                                {
+                                    <span>(i jeszcze @(author.Books.Count - 1 - otherBooks.Count))</span>
+                                }
+                            </div>
+                        }
+                    </li>
+                }
+            </ul>
+        }
+    </dd>
 </dl>
 <div>
     <a asp-action="Edit" asp-route-id="@Model.BookId" class="btn btn-primary">Edytuj</a>
