@@ -1,0 +1,41 @@
+@model IEnumerable<Book>
+@{ ViewData["Title"] = "Gravity – Książki"; }
+
+<h1>Książki (Gravity)</h1>
+<p>
+    <a asp-action="Create" class="btn btn-primary">Create New</a>
+    <a asp-controller="Authors" asp-action="Index" class="btn btn-outline-secondary">Autorzy</a>
+    <a asp-controller="Publishers" asp-action="Index" class="btn btn-outline-secondary">Wydawcy</a>
+    <a asp-controller="BookLanguages" asp-action="Index" class="btn btn-outline-secondary">Języki</a>
+</p>
+<table class="table table-sm">
+    <thead>
+        <tr>
+            <th>@Html.DisplayNameFor(m => m.Title)</th>
+            <th>@Html.DisplayNameFor(m => m.Isbn13)</th>
+            <th>@Html.DisplayNameFor(m => m.NumPages)</th>
+            <th>@Html.DisplayNameFor(m => m.PublicationDate)</th>
+            <th>@Html.DisplayNameFor(m => m.Language)</th>
+            <th>@Html.DisplayNameFor(m => m.Publisher)</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+    @foreach (var item in Model)
+    {
+        <tr>
+            <td>@item.Title</td>
+            <td>@item.Isbn13</td>
+            <td>@item.NumPages</td>
+            <td>@item.PublicationDate</td>
+            <td>@item.Language?.LanguageName</td>
+            <td>@item.Publisher?.PublisherName</td>
+            <td class="text-nowrap">
+                <a asp-action="Edit" asp-route-id="@item.BookId">Edit</a> |
+                <a asp-action="Details" asp-route-id="@item.BookId">Details</a> |
+                <a asp-action="Delete" asp-route-id="@item.BookId">Delete</a>
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>

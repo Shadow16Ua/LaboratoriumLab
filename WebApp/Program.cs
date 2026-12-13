@@ -74,6 +74,12 @@ app.MapControllerRoute(
     pattern: "docs/{*path}",
     defaults: new { controller = "Home", action = "Docs" });
 
+// Trasa obszaru Gravity (przed admin-area, bo domyślny kontroler to Books)
+app.MapAreaControllerRoute(
+    name: "gravity-area",
+    areaName: "Gravity",
+    pattern: "Gravity/{controller=Books}/{action=Index}/{id?}");
+
 // Trasa obszaru Admin (przed trasą default)
 app.MapControllerRoute(
     name: "admin-area",

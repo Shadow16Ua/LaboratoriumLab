@@ -1,0 +1,31 @@
+@model IEnumerable<Publisher>
+@{ ViewData["Title"] = "Gravity – Wydawcy"; }
+
+<h1>Wydawcy (Gravity)</h1>
+<p>
+    <a asp-action="Create" class="btn btn-primary">Create New</a>
+    <a asp-controller="Books" asp-action="Index" class="btn btn-outline-secondary">Książki</a>
+</p>
+<table class="table table-sm">
+    <thead>
+        <tr>
+            <th>Id</th>
+            <th>@Html.DisplayNameFor(m => m.PublisherName)</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+    @foreach (var item in Model)
+    {
+        <tr>
+            <td>@item.PublisherId</td>
+            <td>@item.PublisherName</td>
+            <td class="text-nowrap">
+                <a asp-action="Edit" asp-route-id="@item.PublisherId">Edit</a> |
+                <a asp-action="Details" asp-route-id="@item.PublisherId">Details</a> |
+                <a asp-action="Delete" asp-route-id="@item.PublisherId">Delete</a>
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>

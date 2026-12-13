@@ -1,0 +1,49 @@
+using System.Net;
+using Microsoft.AspNetCore.Mvc.Testing;
+
+namespace WebApp.Tests;
+
+public class Lab5Tests : IClassFixture<WebApplicationFactory<Program>>
+{
+    private readonly WebApplicationFactory<Program> _factory;
+
+    public Lab5Tests(WebApplicationFactory<Program> factory) => _factory = factory;
+
+    [Theory]
+    [InlineData("/Gravity")]
+    [InlineData("/Gravity/Books")]
+    [InlineData("/Gravity/Authors")]
+    [InlineData("/Gravity/Publishers")]
+    [InlineData("/Gravity/BookLanguages")]
+    [InlineData("/Gravity/BookLanguages/Create")]
+    [InlineData("/Gravity/Books/Create")]
+    public async Task GravityArea_Routes_ReturnOk(string url)
+    {
+        var client = _factory.CreateClient();
+        var response = await client.GetAsync(url);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Gravity_BookLanguagesCreate_HasNoIdField()
+    {
+        var client = _factory.CreateClient();
+        var html = await client.GetStringAsync("/Gravity/BookLanguages/Create");
+
+        Assert.DoesNotContain("name=\"LanguageId\"", html);
+        Assert.Contains("name=\"LanguageCode\"", html);
+        Assert.Contains("name=\"LanguageName\"", html);
+    }
+
+    [Fact]
+    public async Task Gravity_BooksCreate_HasPolishMetadataLabels()
+    {
+        var client = _factory.CreateClient();
+        var html = WebUtility.HtmlDecode(await client.GetStringAsync("/Gravity/Books/Create"));
+
+        Assert.Contains("Tytuł", html);
+        Assert.Contains("ISBN-13", html);
+        Assert.Contains("Liczba stron", html);
+        Assert.DoesNotContain("name=\"BookId\"", html);
+    }
+}

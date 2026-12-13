@@ -1,0 +1,14 @@
+@model BookLanguage
+@{ ViewData["Title"] = "Details"; }
+
+<h1>Details</h1>
+<dl class="row">
+    <dt class="col-sm-2">Id</dt>
+    <dd class="col-sm-10">@Model.LanguageId</dd>
+    <dt class="col-sm-2">@Html.DisplayNameFor(m => m.LanguageCode)</dt>
+    <dd class="col-sm-10">@Model.LanguageCode</dd>
+    <dt class="col-sm-2">@Html.DisplayNameFor(m => m.LanguageName)</dt>
+    <dd class="col-sm-10">@Model.LanguageName</dd>
+</dl>
+<a asp-action="Edit" asp-route-id="@Model.LanguageId" class="btn btn-primary">Edit</a>
+<a asp-action="Index" class="btn btn-secondary">Back to List</a>
