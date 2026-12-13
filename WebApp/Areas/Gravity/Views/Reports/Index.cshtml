@@ -1,0 +1,72 @@
+@model List<PublisherStats>
+@{
+    ViewData["Title"] = "Gravity – Raport (ADO.NET)";
+    string? search = ViewBag.Search;
+    int top = ViewBag.Top ?? 20;
+}
+
+<h1>Raport wydawców (ADO.NET)</h1>
+<p class="text-muted">Dane pobrane bezpośrednio przez <code>SqliteConnection</code>, <code>SqliteCommand</code> i <code>SqliteDataReader</code> (bez EF Core).</p>
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <a asp-controller="Books" asp-action="Index" class="btn btn-outline-secondary">← Książki (Gravity)</a>
+
+    <form asp-action="Index" method="get" class="d-flex gap-2">
+        <input type="text" name="search" value="@search" class="form-control" placeholder="Filtruj nazwę wydawcy..." />
+        <input type="number" name="top" value="@top" min="1" max="200" class="form-control" style="width: 100px;" />
+        <button type="submit" class="btn btn-primary">Pokaż</button>
+        @if (!string.IsNullOrWhiteSpace(search))
+        {
+            <a asp-action="Index" class="btn btn-outline-secondary">Wyczyść</a>
+        }
+    </form>
+</div>
+
+<table class="table table-striped table-sm align-middle">
+    <thead>
+        <tr>
+            <th>Id</th>
+            <th>Wydawca</th>
+            <th class="text-end">Liczba książek</th>
+            <th>Lata wydań</th>
+            <th class="text-end">Śr. liczba stron</th>
+        </tr>
+    </thead>
+    <tbody>
+    @if (Model.Count == 0)
+    {
+        <tr><td colspan="5" class="text-center text-muted">Brak wyników.</td></tr>
+    }
+    else
+    {
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.Id</td>
+                <td>@item.Name</td>
+                <td class="text-end">@item.BookCount</td>
+                <td>@(item.FirstYear is null ? "–" : $"{item.FirstYear} – {item.LastYear}")</td>
+                <td class="text-end">@item.AvgPages.ToString("F1")</td>
+            </tr>
+        }
+    }
+    </tbody>
+</table>
+
+<hr class="my-4" />
+
+<h4>Scalanie zduplikowanych wydawców (transakcja ADO.NET)</h4>
+<p class="text-muted small">Przenosi wszystkie książki wydawcy <code>fromId</code> do <code>toId</code> i usuwa wydawcę <code>fromId</code> w jednej transakcji (np. <code>885 → 884</code>).</p>
+<form asp-action="Merge" method="post" class="row g-2 align-items-end col-md-7">
+    <div class="col-sm-4">
+        <label for="fromId" class="form-label">Usuń wydawcę (fromId)</label>
+        <input id="fromId" name="fromId" type="number" class="form-control" required placeholder="np. 885" />
+    </div>
+    <div class="col-sm-4">
+        <label for="toId" class="form-label">Przenieś do (toId)</label>
+        <input id="toId" name="toId" type="number" class="form-control" required placeholder="np. 884" />
+    </div>
+    <div class="col-sm-4">
+        <button type="submit" class="btn btn-warning w-100">Scal wydawców</button>
+    </div>
+</form>

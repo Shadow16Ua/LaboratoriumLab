@@ -10,11 +10,13 @@ public class DashboardController : Controller
 {
     private readonly RequestStats _stats;
     private readonly IBookService _books;
+    private readonly PublisherReportRepository _publisherRepo;
 
-    public DashboardController(RequestStats stats, IBookService books)
+    public DashboardController(RequestStats stats, IBookService books, PublisherReportRepository publisherRepo)
     {
         _stats = stats;
         _books = books;
+        _publisherRepo = publisherRepo;
     }
 
     public async Task<IActionResult> Index()
@@ -24,5 +26,21 @@ public class DashboardController : Controller
         ViewBag.BooksCount = await _books.CountAsync();
         ViewBag.AuthorsCount = AuthorStoreMemory.Authors.Count;
         return View();
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> MergePublishers(int fromId, int toId)
+    {
+        try
+        {
+            var moved = await _publisherRepo.MergePublishersAsync(fromId, toId);
+            TempData["Success"] = $"Scalono wydawcę #{fromId} → #{toId} (przeniesiono książek: {moved}).";
+        }
+        catch (InvalidOperationException ex)
+        {
+            TempData["Error"] = ex.Message;
+        }
+        return RedirectToAction(nameof(Index));
     }
 }

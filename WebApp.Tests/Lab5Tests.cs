@@ -1,8 +1,10 @@
 using System.Net;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using WebApp.Gravity.Data;
+using WebApp.Services;
 
 namespace WebApp.Tests;
 
@@ -82,5 +84,58 @@ public class Lab5Tests : IClassFixture<WebApplicationFactory<Program>>
 
         Assert.Contains("Autorzy", html);
         Assert.Contains("Inne książki autora", html);
+    }
+
+    [Fact]
+    public async Task Gravity_Reports_ReturnsStatsAndBlocksSqlInjection()
+    {
+        var client = _factory.CreateClient();
+
+        var html = WebUtility.HtmlDecode(await client.GetStringAsync("/Gravity/Reports?search=harpercollins&top=20"));
+        Assert.Contains("HarperCollins", html, StringComparison.OrdinalIgnoreCase);
+
+        var injectionHtml = WebUtility.HtmlDecode(
+            await client.GetStringAsync("/Gravity/Reports?search=" + Uri.EscapeDataString("' OR 1=1 --")));
+        Assert.Contains("Brak wyników.", injectionHtml);
+    }
+
+    [Fact]
+    public async Task PublisherReportRepository_MergePublishers_CommitsAndRollsBackOnMissing()
+    {
+        var tempDb = Path.Combine(Path.GetTempPath(), $"gravity_test_{Guid.NewGuid():N}.db");
+        try
+        {
+            var connStr = $"Data Source={tempDb};Pooling=False";
+            await using (var conn = new SqliteConnection(connStr))
+            {
+                await conn.OpenAsync();
+                await using var cmd = conn.CreateCommand();
+                cmd.CommandText = """
+                    CREATE TABLE publisher (publisher_id INTEGER PRIMARY KEY, publisher_name TEXT);
+                    CREATE TABLE book (book_id INTEGER PRIMARY KEY, title TEXT, publisher_id INTEGER, publication_date TEXT, num_pages INTEGER);
+                    INSERT INTO publisher VALUES (884, 'HarperCollins A'), (885, 'HarperCollins B');
+                    INSERT INTO book VALUES (1, 'Book 1', 884, '2001-01-01', 200), (2, 'Book 2', 885, '2005-01-01', 300), (3, 'Book 3', 885, '2010-01-01', 400);
+                    """;
+                await cmd.ExecuteNonQueryAsync();
+            }
+
+            var repo = new PublisherReportRepository(connStr);
+
+            // First merge: 885 -> 884 moves 2 books and deletes publisher 885
+            int moved = await repo.MergePublishersAsync(885, 884);
+            Assert.Equal(2, moved);
+
+            // Second merge with same IDs: 885 no longer exists -> throws & rolls back
+            await Assert.ThrowsAsync<InvalidOperationException>(() => repo.MergePublishersAsync(885, 884));
+
+            var stats = await repo.GetStatsAsync("HarperCollins", 10);
+            Assert.Single(stats);
+            Assert.Equal(884, stats[0].Id);
+            Assert.Equal(3, stats[0].BookCount);
+        }
+        finally
+        {
+            if (File.Exists(tempDb)) File.Delete(tempDb);
+        }
     }
 }

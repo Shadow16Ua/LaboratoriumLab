@@ -26,6 +26,7 @@ builder.Services.AddDbContext<GravityContext>(o =>
         o.UseLazyLoadingProxies();
     }
 });
+builder.Services.AddScoped<PublisherReportRepository>();
 
 // Rejestracja serwisów (Lab 3: singleton statystyk, filtr akcji, globalny filtr wyjątku)
 builder.Services.AddSingleton<RequestStats>();
