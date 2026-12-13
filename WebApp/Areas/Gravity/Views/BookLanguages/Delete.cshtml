@@ -1,8 +1,8 @@
 @model BookLanguage
-@{ ViewData["Title"] = "Delete"; }
+@{ ViewData["Title"] = "Usuń"; }
 
-<h1>Delete</h1>
-<h3>Are you sure you want to delete this?</h3>
+<h1>Usuń</h1>
+<h3>Czy na pewno chcesz usunąć ten rekord?</h3>
 <dl class="row">
     <dt class="col-sm-2">@Html.DisplayNameFor(m => m.LanguageCode)</dt>
     <dd class="col-sm-10">@Model.LanguageCode</dd>
@@ -11,6 +11,6 @@
 </dl>
 <form asp-action="Delete" method="post">
     <input type="hidden" asp-for="LanguageId" />
-    <button type="submit" class="btn btn-danger">Delete</button>
-    <a asp-action="Index" class="btn btn-secondary">Back to List</a>
+    <button type="submit" class="btn btn-danger">Usuń</button>
+    <a asp-action="Index" class="btn btn-secondary">Powrót do listy</a>
 </form>

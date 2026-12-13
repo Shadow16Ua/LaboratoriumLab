@@ -45,5 +45,19 @@ public class Lab5Tests : IClassFixture<WebApplicationFactory<Program>>
         Assert.Contains("ISBN-13", html);
         Assert.Contains("Liczba stron", html);
         Assert.DoesNotContain("name=\"BookId\"", html);
+        // Part E: SelectList shows language names (e.g. English), not raw IDs
+        Assert.Contains("English", html);
+    }
+
+    [Fact]
+    public async Task Gravity_BooksIndex_PaginatesAndSearches()
+    {
+        var client = _factory.CreateClient();
+
+        var page1 = await client.GetStringAsync("/Gravity/Books?page=1");
+        Assert.Contains("1 / 557", page1);
+
+        var search = await client.GetStringAsync("/Gravity/Books?search=tolkien");
+        Assert.Contains("Tolkien", search);
     }
 }

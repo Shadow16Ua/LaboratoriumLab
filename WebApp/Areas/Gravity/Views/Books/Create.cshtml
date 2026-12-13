@@ -1,7 +1,7 @@
 @model Book
-@{ ViewData["Title"] = "Create"; }
+@{ ViewData["Title"] = "Nowa książka"; }
 
-<h1>Create</h1>
+<h1>Dodaj książkę (Gravity)</h1>
 <form asp-action="Create" method="post" class="col-md-6">
     <div asp-validation-summary="ModelOnly" class="text-danger"></div>
     <div class="mb-3">
@@ -16,7 +16,9 @@
     </div>
     <div class="mb-3">
         <label asp-for="LanguageId" class="form-label"></label>
-        <select asp-for="LanguageId" class="form-select" asp-items="ViewBag.LanguageId"></select>
+        <select asp-for="LanguageId" class="form-select" asp-items="ViewBag.LanguageId">
+            <option value="">-- wybierz język --</option>
+        </select>
         <span asp-validation-for="LanguageId" class="text-danger"></span>
     </div>
     <div class="mb-3">
@@ -31,11 +33,13 @@
     </div>
     <div class="mb-3">
         <label asp-for="PublisherId" class="form-label"></label>
-        <select asp-for="PublisherId" class="form-select" asp-items="ViewBag.PublisherId"></select>
+        <select asp-for="PublisherId" class="form-select" asp-items="ViewBag.PublisherId">
+            <option value="">-- wybierz wydawcę --</option>
+        </select>
         <span asp-validation-for="PublisherId" class="text-danger"></span>
     </div>
-    <button type="submit" class="btn btn-primary">Create</button>
-    <a asp-action="Index" class="btn btn-secondary">Back to List</a>
+    <button type="submit" class="btn btn-primary">Dodaj</button>
+    <a asp-action="Index" class="btn btn-secondary">Powrót do listy</a>
 </form>
 
 @section Scripts { <partial name="_ValidationScriptsPartial" /> }

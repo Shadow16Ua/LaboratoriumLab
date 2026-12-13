@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using WebApp.Gravity.Data;
 using WebApp.Gravity.Models;
+using WebApp.Services;
 
 namespace WebApp.Areas.Gravity.Controllers;
 
@@ -13,14 +14,43 @@ public class BooksController : Controller
 
     public BooksController(GravityContext context) => _context = context;
 
-    // GET: Gravity/Books
-    public async Task<IActionResult> Index()
+    private void PopulateSelectLists(int? languageId = null, int? publisherId = null)
     {
-        var books = await _context.Books
+        ViewData["LanguageId"] = new SelectList(
+            _context.BookLanguages.AsNoTracking().OrderBy(l => l.LanguageName),
+            "LanguageId", "LanguageName", languageId);
+        ViewData["PublisherId"] = new SelectList(
+            _context.Publishers.AsNoTracking().OrderBy(p => p.PublisherName),
+            "PublisherId", "PublisherName", publisherId);
+    }
+
+    // GET: Gravity/Books
+    public async Task<IActionResult> Index(int page = 1, string? search = null)
+    {
+        const int pageSize = 20;
+        IQueryable<Book> q = _context.Books.AsNoTracking();
+
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            var pattern = $"%{search.Trim()}%";
+            q = q.Where(b => EF.Functions.Like(b.Title!, pattern)
+                || b.Authors.Any(a => EF.Functions.Like(a.AuthorName!, pattern)));
+        }
+
+        var total = await q.CountAsync();
+        page = Math.Clamp(page, 1, Math.Max(1, (int)Math.Ceiling(total / (double)pageSize)));
+
+        var items = await q
             .Include(b => b.Language)
             .Include(b => b.Publisher)
+            .Include(b => b.Authors)
+            .OrderBy(b => b.Title).ThenBy(b => b.BookId)
+            .Skip((page - 1) * pageSize).Take(pageSize)
+            .AsSplitQuery()
             .ToListAsync();
-        return View(books);
+
+        ViewBag.Search = search;
+        return View(new PagedResult<Book>(items, page, pageSize, total));
     }
 
     // GET: Gravity/Books/Details/5
@@ -40,15 +70,14 @@ public class BooksController : Controller
     // GET: Gravity/Books/Create
     public IActionResult Create()
     {
-        ViewData["LanguageId"] = new SelectList(_context.BookLanguages, "LanguageId", "LanguageId");
-        ViewData["PublisherId"] = new SelectList(_context.Publishers, "PublisherId", "PublisherId");
+        PopulateSelectLists();
         return View();
     }
 
     // POST: Gravity/Books/Create
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create([Bind("BookId,Title,Isbn13,LanguageId,NumPages,PublicationDate,PublisherId")] Book book)
+    public async Task<IActionResult> Create([Bind("Title,Isbn13,LanguageId,NumPages,PublicationDate,PublisherId")] Book book)
     {
         if (ModelState.IsValid)
         {
@@ -56,8 +85,7 @@ public class BooksController : Controller
             await _context.SaveChangesAsync();
             return RedirectToAction(nameof(Index));
         }
-        ViewData["LanguageId"] = new SelectList(_context.BookLanguages, "LanguageId", "LanguageId", book.LanguageId);
-        ViewData["PublisherId"] = new SelectList(_context.Publishers, "PublisherId", "PublisherId", book.PublisherId);
+        PopulateSelectLists(book.LanguageId, book.PublisherId);
         return View(book);
     }
 
@@ -69,8 +97,7 @@ public class BooksController : Controller
         var book = await _context.Books.FindAsync(id);
         if (book == null) return NotFound();
 
-        ViewData["LanguageId"] = new SelectList(_context.BookLanguages, "LanguageId", "LanguageId", book.LanguageId);
-        ViewData["PublisherId"] = new SelectList(_context.Publishers, "PublisherId", "PublisherId", book.PublisherId);
+        PopulateSelectLists(book.LanguageId, book.PublisherId);
         return View(book);
     }
 
@@ -96,8 +123,7 @@ public class BooksController : Controller
             }
             return RedirectToAction(nameof(Index));
         }
-        ViewData["LanguageId"] = new SelectList(_context.BookLanguages, "LanguageId", "LanguageId", book.LanguageId);
-        ViewData["PublisherId"] = new SelectList(_context.Publishers, "PublisherId", "PublisherId", book.PublisherId);
+        PopulateSelectLists(book.LanguageId, book.PublisherId);
         return View(book);
     }
 

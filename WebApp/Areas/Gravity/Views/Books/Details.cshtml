@@ -1,7 +1,7 @@
 @model Book
-@{ ViewData["Title"] = "Details"; }
+@{ ViewData["Title"] = Model.Title ?? "Szczegóły książki"; }
 
-<h1>Details</h1>
+<h1>@Model.Title</h1>
 <dl class="row">
     <dt class="col-sm-2">@Html.DisplayNameFor(m => m.Title)</dt>
     <dd class="col-sm-10">@Model.Title</dd>
@@ -17,6 +17,7 @@
     <dd class="col-sm-10">@Model.Publisher?.PublisherName</dd>
 </dl>
 <div>
-    <a asp-action="Edit" asp-route-id="@Model.BookId" class="btn btn-primary">Edit</a>
-    <a asp-action="Index" class="btn btn-secondary">Back to List</a>
+    <a asp-action="Edit" asp-route-id="@Model.BookId" class="btn btn-primary">Edytuj</a>
+    <a asp-action="Delete" asp-route-id="@Model.BookId" class="btn btn-danger">Usuń</a>
+    <a asp-action="Index" class="btn btn-secondary">Powrót do listy</a>
 </div>

@@ -3,7 +3,7 @@
 
 <h1>Autorzy (Gravity)</h1>
 <p>
-    <a asp-action="Create" class="btn btn-primary">Create New</a>
+    <a asp-action="Create" class="btn btn-primary">+ Dodaj nowy</a>
     <a asp-controller="Books" asp-action="Index" class="btn btn-outline-secondary">Książki</a>
 </p>
 <table class="table table-sm">
@@ -21,9 +21,9 @@
             <td>@item.AuthorId</td>
             <td>@item.AuthorName</td>
             <td class="text-nowrap">
-                <a asp-action="Edit" asp-route-id="@item.AuthorId">Edit</a> |
-                <a asp-action="Details" asp-route-id="@item.AuthorId">Details</a> |
-                <a asp-action="Delete" asp-route-id="@item.AuthorId">Delete</a>
+                <a asp-action="Edit" asp-route-id="@item.AuthorId">Edytuj</a> |
+                <a asp-action="Details" asp-route-id="@item.AuthorId">Szczegóły</a> |
+                <a asp-action="Delete" asp-route-id="@item.AuthorId">Usuń</a>
             </td>
         </tr>
     }
