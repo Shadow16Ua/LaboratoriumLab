@@ -2,6 +2,7 @@ using System.Globalization;
 using Microsoft.EntityFrameworkCore;
 using WebApp.Data;
 using WebApp.Filters;
+using WebApp.Gravity.Data;
 using WebApp.Middleware;
 using WebApp.Services;
 
@@ -15,6 +16,10 @@ CultureInfo.DefaultThreadCurrentUICulture = defaultCulture;
 builder.Services.AddDbContext<AppDbContext>(o =>
     o.UseSqlite(builder.Configuration.GetConnectionString("Default")));
 builder.Services.AddScoped<IBookService, BookService>();
+
+// Rejestracja kontekstu bazy Gravity (Lab 5 – Database First, bez migracji)
+builder.Services.AddDbContext<GravityContext>(o =>
+    o.UseSqlite(builder.Configuration.GetConnectionString("Gravity")));
 
 // Rejestracja serwisów (Lab 3: singleton statystyk, filtr akcji, globalny filtr wyjątku)
 builder.Services.AddSingleton<RequestStats>();
